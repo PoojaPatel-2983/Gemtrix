@@ -25,7 +25,7 @@ const SEOHead = ({
   description, 
   keywords = "3DM to GLB converter, Rhino to GLB, convert 3D online, online 3D model converter, GLB file converter, free 3D converter", 
   canonical,
-  ogImage = "https://lovable.dev/opengraph-image-p98pqg.png",
+  ogImage = "https://gemtrix.com/GEMTRIX_LOGO_Footer.png",
   ogType = "website",
   article,
   schema,

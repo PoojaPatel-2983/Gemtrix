@@ -1,0 +1,51 @@
+{
+  "name": "Gemtrix - 3DM to GLB Converter",
+  "short_name": "Gemtrix",
+  "description": "Convert 3DM files to GLB format online. Fast, secure, and free 3D model converter.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8B7355",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/GEMTRIX_LOGO_Footer.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/GEMTRIX_LOGO_Footer.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities", "design", "3d"],
+  "shortcuts": [
+    {
+      "name": "Convert Files",
+      "short_name": "Convert",
+      "description": "Start converting 3DM files",
+      "url": "/#converter",
+      "icons": []
+    },
+    {
+      "name": "How It Works",
+      "short_name": "Guide",
+      "description": "Learn how to use Gemtrix",
+      "url": "/how-it-works",
+      "icons": []
+    }
+  ],
+  "screenshots": [],
+  "prefer_related_applications": false,
+  "lang": "en",
+  "dir": "ltr"
+}

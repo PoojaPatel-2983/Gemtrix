@@ -15,7 +15,7 @@ const Layout = ({ children }: LayoutProps) => {
 
   const navItems = [
     { href: '/', label: 'Home' },
-    { href: '/how-it-works', label: 'How It Works' },
+    // { href: '/how-it-works', label: 'How It Works' },
     { href: '/about', label: 'About' },
     { href: '/blog', label: 'Blog' },
   ];

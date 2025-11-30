@@ -16,6 +16,7 @@ const Layout = ({ children }: LayoutProps) => {
   const navItems = [
     { href: '/', label: 'Home' },
     // { href: '/how-it-works', label: 'How It Works' },
+    { href: '/igi', label: 'IGI Certification Search' },
     { href: '/about', label: 'About' },
     { href: '/blog', label: 'Blog' },
   ];
@@ -30,11 +31,11 @@ const Layout = ({ children }: LayoutProps) => {
           <div className="flex justify-between items-center h-14 sm:h-16">
             {/* Logo */}
             <Link to="/" className="flex items-center space-x-2">
-              <motion.img 
+              <motion.img
                 whileHover={{ scale: 1.05 }}
                 transition={{ duration: 0.2 }}
-                src="/GEMTRIX_LOGO_Footer.png" 
-                alt="Gemtrix" 
+                src="/GEMTRIX_LOGO_Footer.png"
+                alt="Gemtrix"
                 className='!h-8 sm:!h-9 md:!h-10'
               />
             </Link>
@@ -45,11 +46,10 @@ const Layout = ({ children }: LayoutProps) => {
                 <Link
                   key={item.href}
                   to={item.href}
-                  className={`font-montserrat font-medium transition-colors duration-200 text-sm lg:text-base ${
-                    isActive(item.href) 
-                      ? 'text-luxury-900 border-b-2 border-luxury-600' 
+                  className={`font-montserrat font-medium transition-colors duration-200 text-sm lg:text-base ${isActive(item.href)
+                      ? 'text-luxury-900 border-b-2 border-luxury-600'
                       : 'text-luxury-600 hover:text-luxury-900'
-                  }`}
+                    }`}
                 >
                   {item.label}
                 </Link>
@@ -74,7 +74,7 @@ const Layout = ({ children }: LayoutProps) => {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
@@ -86,9 +86,8 @@ const Layout = ({ children }: LayoutProps) => {
                 <Link
                   key={item.href}
                   to={item.href}
-                  className={`block font-montserrat font-medium py-2 transition-colors duration-200 text-base ${
-                    isActive(item.href) ? 'text-luxury-900' : 'text-luxury-600'
-                  }`}
+                  className={`block font-montserrat font-medium py-2 transition-colors duration-200 text-base ${isActive(item.href) ? 'text-luxury-900' : 'text-luxury-600'
+                    }`}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   {item.label}
@@ -116,15 +115,15 @@ const Layout = ({ children }: LayoutProps) => {
             <div className="sm:col-span-2 lg:col-span-2">
               <div className="flex items-center space-x-2 mb-3 sm:mb-4">
                 <Link to="/" className="flex items-center space-x-2">
-              <img src="/GEMTRIX_LOGO_Footer.png" alt="Gemtrix" className='!h-10 sm:!h-11 md:!h-12'/>
-            </Link>
+                  <img src="/GEMTRIX_LOGO_Footer.png" alt="Gemtrix" className='!h-10 sm:!h-11 md:!h-12' />
+                </Link>
               </div>
               <p className="text-luxury-600 font-montserrat max-w-md text-sm sm:text-base leading-relaxed">
-                Convert your 3DM files to GLB format with precision and elegance. 
+                Convert your 3DM files to GLB format with precision and elegance.
                 The premium choice for designers and developers.
               </p>
             </div>
-            
+
             <div>
               <h3 className="font-playfair font-semibold text-luxury-900 mb-3 sm:mb-4 text-base sm:text-lg">Product</h3>
               <ul className="space-y-2">
@@ -133,7 +132,7 @@ const Layout = ({ children }: LayoutProps) => {
                 <li><Link to="/blog" className="text-luxury-600 hover:text-luxury-900 font-montserrat text-sm sm:text-base transition-colors">Blog</Link></li>
               </ul>
             </div>
-            
+
             <div>
               <h3 className="font-playfair font-semibold text-luxury-900 mb-3 sm:mb-4 text-base sm:text-lg">Legal</h3>
               <ul className="space-y-2">
@@ -142,7 +141,7 @@ const Layout = ({ children }: LayoutProps) => {
               </ul>
             </div>
           </div>
-          
+
           <div className="mt-6 sm:mt-8 pt-6 sm:pt-8 border-t border-luxury-200">
             <p className="text-center text-luxury-500 font-montserrat text-xs sm:text-sm">
               © 2024 Gemtrix. All rights reserved.

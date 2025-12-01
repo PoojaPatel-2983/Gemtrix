@@ -102,3 +102,16 @@
     font-family: 'Ethnocentric', sans-serif;
   }
 }
+
+::-webkit-scrollbar {
+  width: 2px;
+  background-color: #efefef;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #33beff;
+}
+
+::-webkit-scrollbar:horizontal {
+  height: 0px;
+}

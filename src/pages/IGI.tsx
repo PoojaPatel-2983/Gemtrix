@@ -39,70 +39,87 @@ export default function IGI() {
     const [certificate, setCertificate] = useState<CertificateData | null>(null);
     const [notFound, setNotFound] = useState(false);
     const [searching, setSearching] = useState(false);
+    const [progress, setProgress] = useState(0);
     const welcomeRef = useRef<HTMLDivElement>(null);
+    const requestCache = useRef<Map<string, CertificateData | 'not-found'>>(new Map());
+    const activeRequest = useRef<string | null>(null);
 
     const searchCertificate = async () => {
-        // Prevent multiple simultaneous requests
-        if (loading) {
-            console.warn('Request already in progress');
-            return;
-        }
-
         const trimmed = certificateNumber.trim();
         if (!trimmed) {
             setError('Please enter a certificate number');
             return;
         }
-
+        if (activeRequest.current === trimmed) {
+            return;
+        }
+        if (requestCache.current.has(trimmed)) {
+            const cached = requestCache.current.get(trimmed);
+            if (cached === 'not-found') {
+                setNotFound(true);
+                setCertificate(null);
+            } else {
+                setCertificate(cached!);
+                setNotFound(false);
+            }
+            return;
+        }
+        activeRequest.current = trimmed;
         setLoading(true);
         setError('');
         setCertificate(null);
         setNotFound(false);
         setSearching(true);
-
+        setProgress(0);
+        const progressInterval = setInterval(() => {
+            setProgress(prev => {
+                if (prev >= 90) return prev;
+                return prev + Math.random() * 20;
+            });
+        }, 200);
         try {
-            console.log('Fetching certificate:', trimmed);
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => {
-                console.warn('Request timeout - aborting');
-                controller.abort();
-            }, 70000); // 70 seconds to allow server to finish
-
+            const timeoutId = setTimeout(() => controller.abort(), 50000);
             const response = await fetch(`/api/certificate/${encodeURIComponent(trimmed)}`, {
                 method: 'GET',
                 signal: controller.signal,
             });
             clearTimeout(timeoutId);
-
-            console.log('Response status:', response.status);
-
+            clearInterval(progressInterval);
+            setProgress(100);
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
-
             const data = await response.json();
-            console.log('Response data:', data);
-
             if (Array.isArray(data) && data.length > 0) {
                 const firstItem = data[0];
                 if (firstItem.Label === 'Result' && firstItem.Value === 'Not Found') {
                     setNotFound(true);
+                    requestCache.current.set(trimmed, 'not-found');
                 } else if (firstItem['REPORT NUMBER'] || firstItem.DESCRIPTION) {
                     setCertificate(firstItem);
+                    requestCache.current.set(trimmed, firstItem);
                 } else {
                     setNotFound(true);
+                    requestCache.current.set(trimmed, 'not-found');
                 }
             } else if (data.error) {
                 throw new Error(data.error);
             } else {
                 setNotFound(true);
+                requestCache.current.set(trimmed, 'not-found');
             }
         } catch (err) {
-            console.error('Error:', err);
-            setError(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`);
+            clearInterval(progressInterval);
+            if (err instanceof Error && err.name === 'AbortError') {
+                setError('Request timed out. The IGI server is taking too long to respond. Please try again.');
+            } else {
+                setError(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`);
+            }
         } finally {
             setLoading(false);
             setSearching(false);
+            activeRequest.current = null;
         }
     };
 
@@ -118,21 +135,16 @@ export default function IGI() {
                 title="IGI Certificate Search - Gemtrix"
                 description="Search and verify IGI diamond certificates instantly with detailed gemstone information"
             />
-
             <div className="bg-white min-h-screen">
-                {/* Hero Section with Search */}
                 <motion.div
                     className={`relative overflow-hidden transition-all duration-500 ${certificate || notFound ? 'py-12 sm:py-16' : 'py-16 sm:py-24 md:py-32'}`}
                     initial={{ opacity: 1 }}
                     animate={{ opacity: 1 }}
                 >
-                    {/* Background decoration */}
                     <div className="absolute inset-0 bg-gradient-to-br from-luxury-50 via-white to-luxury-50 -z-10" />
                     <div className="absolute top-0 right-0 w-96 h-96 bg-luxury-100 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -z-10 animate-pulse" />
                     <div className="absolute bottom-0 left-0 w-96 h-96 bg-luxury-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -z-10 animate-pulse" />
-
                     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                        {/* Welcome Section */}
                         <motion.div
                             ref={welcomeRef}
                             initial={{ opacity: 1, y: 0 }}
@@ -159,8 +171,6 @@ export default function IGI() {
                                 </p>
                             </motion.div>
                         </motion.div>
-
-                        {/* Search Bar */}
                         <motion.div
                             className="max-w-2xl mx-auto"
                             initial={{ opacity: 0, y: 20 }}
@@ -207,10 +217,7 @@ export default function IGI() {
                         </motion.div>
                     </div>
                 </motion.div>
-
-                {/* Results Section */}
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 md:pb-20">
-                    {/* Loading State */}
                     {loading && (
                         <motion.div
                             className="text-center py-12"
@@ -218,16 +225,23 @@ export default function IGI() {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                         >
-                            <div className="flex justify-center gap-2 mb-4">
-                                <div className="w-2 h-2 bg-luxury-600 rounded-full animate-bounce" style={{ animationDelay: '0s' }}></div>
-                                <div className="w-2 h-2 bg-luxury-600 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                                <div className="w-2 h-2 bg-luxury-600 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                            <div className="max-w-md mx-auto">
+                                <div className="flex justify-center gap-2 mb-4">
+                                    <div className="w-2 h-2 bg-luxury-600 rounded-full animate-bounce" style={{ animationDelay: '0s' }}></div>
+                                    <div className="w-2 h-2 bg-luxury-600 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                                    <div className="w-2 h-2 bg-luxury-600 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                                </div>
+                                <p className="font-montserrat text-luxury-600 mb-4">Verifying certificate with IGI...</p>
+                                <div className="w-full bg-luxury-100 rounded-full h-2 overflow-hidden">
+                                    <div
+                                        className="bg-gradient-to-r from-luxury-600 to-luxury-800 h-full transition-all duration-500 ease-out"
+                                        style={{ width: `${progress}%` }}
+                                    ></div>
+                                </div>
+                                <p className="font-montserrat text-luxury-500 text-sm mt-3">This may take 2-5 seconds</p>
                             </div>
-                            <p className="font-montserrat text-luxury-600">Searching certificate database...</p>
                         </motion.div>
                     )}
-
-                    {/* Error State */}
                     {error && (
                         <motion.div
                             initial={{ opacity: 0, y: -10 }}
@@ -242,8 +256,6 @@ export default function IGI() {
                             </Alert>
                         </motion.div>
                     )}
-
-                    {/* Not Found State */}
                     {notFound && (
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
@@ -268,8 +280,6 @@ export default function IGI() {
                             </Card>
                         </motion.div>
                     )}
-
-                    {/* Certificate Result */}
                     {certificate && (
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
@@ -277,7 +287,6 @@ export default function IGI() {
                             transition={{ duration: 0.5 }}
                         >
                             <Card className="bg-white border-luxury-200 overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 border-2">
-                                {/* Certificate Header */}
                                 <div className="bg-gradient-to-r from-luxury-50 to-white border-b border-luxury-100 p-4 sm:p-6 md:p-8">
                                     <div className="flex flex-col sm:flex-row items-start justify-between gap-4 sm:gap-6">
                                         <div className="flex items-start gap-3 sm:gap-4 flex-1 w-full sm:w-auto">
@@ -308,10 +317,7 @@ export default function IGI() {
                                         )}
                                     </div>
                                 </div>
-
-                                {/* Certificate Info Grid */}
                                 <div className="p-4 sm:p-6 md:p-8">
-                                    {/* Key Details Section */}
                                     <div className="mb-8">
                                         <h3 className="font-playfair text-lg sm:text-xl font-semibold text-luxury-900 mb-4">Key Details</h3>
                                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -338,8 +344,6 @@ export default function IGI() {
                                             ))}
                                         </div>
                                     </div>
-
-                                    {/* All Details Section */}
                                     <div>
                                         <h3 className="font-playfair text-lg sm:text-xl font-semibold text-luxury-900 mb-4 pt-4 border-t border-luxury-100">All Details</h3>
                                         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
@@ -374,8 +378,6 @@ export default function IGI() {
                                             ))}
                                         </div>
                                     </div>
-
-                                    {/* Inscriptions */}
                                     {certificate['Inscription(s)'] && (
                                         <motion.div
                                             initial={{ opacity: 0 }}
@@ -391,8 +393,6 @@ export default function IGI() {
                                             </p>
                                         </motion.div>
                                     )}
-
-                                    {/* Comments */}
                                     {certificate['COMMENTS'] && (
                                         <motion.div
                                             initial={{ opacity: 0 }}

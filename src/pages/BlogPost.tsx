@@ -6,11 +6,20 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Calendar, Clock, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+interface BlogPostData {
+  title: string;
+  date: string;
+  readTime: string;
+  category: string;
+  content: string;
+  description: string;
+}
+
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
 
   // Mock blog post data - in a real app, this would come from a CMS or API
-  const blogPosts: Record<string, any> = {
+  const blogPosts: Record<string, BlogPostData> = {
     "convert-3dm-to-glb-online": {
       title: "Convert 3DM to GLB Online: The Complete Guide",
       date: "2024-06-10",
@@ -147,9 +156,9 @@ const BlogPost = () => {
       />
 
       <div className="bg-gradient-to-br from-luxury-50 via-white to-luxury-50 pt-12 sm:pt-16 md:pt-20 pb-12 sm:pb-14 md:pb-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Back Link */}
-          <Link 
+          <Link
             to="/blog"
             className="inline-flex items-center text-luxury-600 hover:text-luxury-900 font-montserrat font-medium mb-6 sm:mb-8 transition-colors text-sm sm:text-base"
           >
@@ -165,17 +174,17 @@ const BlogPost = () => {
                   {post.category}
                 </span>
               </div>
-              
+
               <h1 className="font-playfair text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-luxury-900 mb-4 sm:mb-5 md:mb-6 leading-tight">
                 {post.title}
               </h1>
-              
+
               <div className="flex items-center text-luxury-500 font-montserrat text-xs sm:text-sm">
                 <Calendar className="h-3 w-3 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
-                {new Date(post.date).toLocaleDateString('en-US', { 
-                  year: 'numeric', 
-                  month: 'long', 
-                  day: 'numeric' 
+                {new Date(post.date).toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
                 })}
                 <span className="mx-2 sm:mx-3">•</span>
                 <Clock className="h-3 w-3 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
@@ -187,7 +196,7 @@ const BlogPost = () => {
           {/* Article Content */}
           <Card className="bg-white/80 backdrop-blur-sm border border-luxury-200">
             <CardContent className="p-5 sm:p-6 md:p-8 lg:p-12">
-              <div 
+              <div
                 className="prose prose-sm sm:prose-base lg:prose-lg max-w-none font-montserrat text-luxury-700 leading-relaxed"
                 dangerouslySetInnerHTML={{ __html: post.content }}
                 style={{
@@ -207,7 +216,7 @@ const BlogPost = () => {
               <p className="font-montserrat mb-4 sm:mb-6 text-luxury-100 text-sm sm:text-base">
                 Try Gemtrix's premium 3DM to GLB converter and experience the difference
               </p>
-              <Link 
+              <Link
                 to="/"
                 className="inline-flex items-center bg-white text-luxury-800 px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg font-montserrat font-medium hover:bg-luxury-50 transition-colors text-sm sm:text-base"
               >

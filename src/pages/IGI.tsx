@@ -217,7 +217,7 @@ export default function IGI() {
                         </motion.div>
                     </div>
                 </motion.div>
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 md:pb-20">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 md:pb-20">
                     {loading && (
                         <motion.div
                             className="text-center py-12"

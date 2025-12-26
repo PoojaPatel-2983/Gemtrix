@@ -19,6 +19,7 @@ const Layout = ({ children }: LayoutProps) => {
     { href: '/igi', label: 'IGI Certification Search' },
     { href: '/about', label: 'About' },
     { href: '/blog', label: 'Blog' },
+    { href: '/diamond', label: 'DIAMOND' },
   ];
 
   const isActive = (path: string) => location.pathname === path;

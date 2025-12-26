@@ -16,6 +16,7 @@ import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import IGI from "./pages/IGI";
 import NotFound from "./pages/NotFound";
+import Diamond from "./pages/Diamond";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,7 @@ const AnimatedRoutes = () => {
         <Route path="/terms" element={<Terms />} />
         <Route path="/igi" element={<IGI />} />
         <Route path="*" element={<NotFound />} />
+        <Route path="/diamond" element={<Diamond />} />
       </Routes>
     </AnimatePresence>
   );
